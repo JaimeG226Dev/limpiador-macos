@@ -1,0 +1,90 @@
+<p align="center">
+  <img src="docs/icono.png" width="110" alt="Icono de Limpiador">
+</p>
+
+<h1 align="center">Limpiador</h1>
+
+<p align="center">
+  Libera espacio en tu Mac sin estropear nada.<br>
+  Limpia cachés, registros y datos de desarrollo, encuentra archivos grandes y desinstala apps con todos sus restos.
+</p>
+
+<p align="center">
+  <img src="docs/resumen.png" width="640" alt="Resumen">
+</p>
+<p align="center">
+  <img src="docs/limpieza.png" width="420" alt="Limpieza">
+  <img src="docs/desinstalador.png" width="420" alt="Desinstalador">
+</p>
+
+## Características
+
+- **Resumen**: espacio del disco y un análisis de un clic. Analizar no borra nada.
+- **Limpieza**:
+  - **Cachés de apps**: archivos temporales que las apps vuelven a crear.
+  - **Registros e informes de fallos**.
+  - **Desarrollo**: datos derivados de Xcode, soporte de dispositivos, cachés del simulador, npm y Gradle.
+  - **Instaladores** (`.dmg`, `.pkg`) olvidados en Descargas.
+  - **Papelera**: tamaño y botón para vaciarla.
+- **Archivos grandes**: busca en tu carpeta personal y filtra por tamaño, tipo y tiempo sin usar. Nada se marca por defecto.
+- **Desinstalador**: elimina una app junto con sus preferencias, cachés, contenedores, registros y otros restos.
+
+<p align="center">
+  <img src="docs/grandes.png" width="640" alt="Archivos grandes">
+</p>
+
+## Seguridad: cómo evita estropear nada
+
+Limpiador está diseñado para ser conservador:
+
+- **Todo va a la Papelera** por defecto. Si te arrepientes, puedes recuperarlo con *Volver a colocar*. En Ajustes puedes elegir borrar las cachés y los registros de forma definitiva.
+- **Nunca toca el sistema.** Solo trabaja en tu carpeta personal y nunca en `/System`, `/Library`, `/usr` ni similares. Tampoco toca ninguna caché ni ninguna app de Apple (`com.apple.*`).
+- **Lista cerrada de carpetas.** Cada tipo de limpieza solo puede actuar en sus propias carpetas. Un filtro de seguridad vuelve a comprobar cada ruta justo antes de eliminarla.
+- **Respeta las apps abiertas.** Omite sus cachés y lo vuelve a comprobar justo antes de limpiar. Xcode y el simulador deben estar cerrados para limpiar sus datos.
+- **Vacía las carpetas, no las borra.** En cachés y registros elimina el contenido pero conserva la carpeta, como esperan las apps.
+- **No sigue enlaces simbólicos**: si encuentra uno, elimina el enlace y nunca su destino.
+- **Archivos grandes**: no entra en la Biblioteca, ni en carpetas ocultas, ni dentro de paquetes como la fototeca de Fotos o las apps.
+- **Desinstalador**: los restos encontrados solo por el nombre de la app se muestran sin marcar para que los revises. Las carpetas compartidas por varias apps de un mismo fabricante nunca se proponen.
+- **Nada se borra sin confirmación.**
+
+## Instalación
+
+Requisitos: **macOS 15 Sequoia o posterior**.
+
+1. Descarga **`Limpiador.dmg`** desde la página de [**Releases**](../../releases/latest).
+2. Abre el `.dmg` y arrastra **Limpiador** a **Aplicaciones**.
+3. Abre la app.
+
+### «No se puede abrir porque Apple no puede comprobarla»
+
+La app es gratuita y no está firmada con un certificado de pago de Apple. Para abrirla:
+
+- **Opción 1:** intenta abrirla una vez. Luego ve a **Ajustes del Sistema → Privacidad y seguridad** y pulsa **«Abrir igualmente»**.
+- **Opción 2 (Terminal):**
+  ```bash
+  xattr -dr com.apple.quarantine /Applications/Limpiador.app
+  ```
+
+### Permisos
+
+- Al buscar archivos grandes, macOS te pedirá permiso para ver **Escritorio, Documentos y Descargas**.
+- Para **vaciar la Papelera** y para eliminar apps instaladas por el sistema, Limpiador usa el **Finder**. macOS pedirá permiso la primera vez y el Finder te pedirá la contraseña si hace falta.
+- Para ver el **tamaño de la Papelera**, da a Limpiador **Acceso total al disco** en *Ajustes del Sistema → Privacidad y seguridad*. Es opcional.
+
+## Compilar desde el código
+
+Abre `Limpiador.xcodeproj` con **Xcode 16 o posterior** y pulsa **▶︎ Run**.
+
+```
+Limpiador/Core/Safety.swift        Filtro de seguridad, eliminación y utilidades
+Limpiador/Core/Junk.swift          Análisis de cachés, registros, desarrollo e instaladores
+Limpiador/Core/LargeFiles.swift    Búsqueda de archivos grandes
+Limpiador/Core/Uninstaller.swift   Lista de apps y búsqueda de restos
+Limpiador/Views/                   Interfaz SwiftUI
+```
+
+En la configuración *Debug*, `Limpiador -selftest` comprueba las reglas de seguridad y muestra lo que se limpiaría sin borrar nada.
+
+## Licencia
+
+[MIT](LICENSE). Se ofrece «tal cual», sin garantía de ningún tipo.

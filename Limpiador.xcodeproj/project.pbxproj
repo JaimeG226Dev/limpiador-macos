@@ -1,0 +1,77 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		DD0000000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Limpiador.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DD0000000000000000000003 = {isa = PBXFileSystemSynchronizedRootGroup; path = Limpiador; sourceTree = "<group>"; };
+		DD0000000000000000000022 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		DD0000000000000000000010 = {isa = PBXGroup; children = (DD0000000000000000000003, DD0000000000000000000011); sourceTree = "<group>"; };
+		DD0000000000000000000011 = {isa = PBXGroup; children = (DD0000000000000000000001); name = Products; sourceTree = "<group>"; };
+		DD0000000000000000000020 = {isa = PBXNativeTarget; buildConfigurationList = DD0000000000000000000026; buildPhases = (DD0000000000000000000021, DD0000000000000000000022, DD0000000000000000000023); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (DD0000000000000000000003); name = Limpiador; productName = Limpiador; productReference = DD0000000000000000000001; productType = "com.apple.product-type.application"; };
+		DD0000000000000000000050 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; }; buildConfigurationList = DD0000000000000000000051; developmentRegion = es; hasScannedForEncodings = 0; knownRegions = (es, Base); mainGroup = DD0000000000000000000010; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = DD0000000000000000000011; projectDirPath = ""; projectRoot = ""; targets = (DD0000000000000000000020); };
+		DD0000000000000000000023 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		DD0000000000000000000021 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		DD0000000000000000000052 = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = macosx;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			}; name = Debug; };
+		DD0000000000000000000053 = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = macosx;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			}; name = Release; };
+		DD0000000000000000000054 = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Limpiador.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Limpiador;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Limpiador usa el Finder para vaciar la Papelera y para eliminar apps que necesitan tu contraseña.";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.limpiador;
+				PRODUCT_NAME = Limpiador;
+				SWIFT_VERSION = 5.0;
+			}; name = Debug; };
+		DD0000000000000000000055 = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Limpiador.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Limpiador;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Limpiador usa el Finder para vaciar la Papelera y para eliminar apps que necesitan tu contraseña.";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.limpiador;
+				PRODUCT_NAME = Limpiador;
+				SWIFT_VERSION = 5.0;
+			}; name = Release; };
+		DD0000000000000000000026 = {isa = XCConfigurationList; buildConfigurations = (DD0000000000000000000054, DD0000000000000000000055); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		DD0000000000000000000051 = {isa = XCConfigurationList; buildConfigurations = (DD0000000000000000000052, DD0000000000000000000053); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = DD0000000000000000000050;
+}

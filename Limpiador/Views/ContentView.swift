@@ -1,0 +1,119 @@
+import SwiftUI
+
+enum AppSection: String, CaseIterable, Identifiable {
+    case summary, junk, large, uninstaller
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .summary: "Resumen"
+        case .junk: "Limpieza"
+        case .large: "Archivos grandes"
+        case .uninstaller: "Desinstalador"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .summary: "gauge.with.dots.needle.67percent"
+        case .junk: "sparkles"
+        case .large: "doc.viewfinder"
+        case .uninstaller: "xmark.app"
+        }
+    }
+}
+
+struct ContentView: View {
+    @State private var section: AppSection? = .summary
+    @State private var cleaner = CleanerStore.shared
+    @State private var large = LargeFilesStore.shared
+    @State private var uninstaller = UninstallerStore.shared
+
+    var body: some View {
+        NavigationSplitView {
+            List(selection: $section) {
+                ForEach(AppSection.allCases) { s in
+                    Label(s.title, systemImage: s.icon)
+                        .badge(badge(for: s))
+                        .tag(s)
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 200, ideal: 220)
+            .safeAreaInset(edge: .bottom) { SidebarDisk().padding(14) }
+        } detail: {
+            detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .background(Color(nsColor: .windowBackgroundColor))
+        }
+        .sheet(item: $cleaner.report) { r in
+            ReportSheet(report: r, onEmptyTrash: { cleaner.emptyTrash() }) { cleaner.report = nil }
+        }
+        .sheet(item: $large.report) { r in
+            ReportSheet(report: r, onEmptyTrash: { cleaner.emptyTrash() }) { large.report = nil }
+        }
+        .sheet(item: $uninstaller.report) { r in
+            ReportSheet(report: r, onEmptyTrash: { cleaner.emptyTrash() }) { uninstaller.report = nil }
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch section ?? .summary {
+        case .summary: SummaryView(store: cleaner, section: $section)
+        case .junk: JunkView(store: cleaner)
+        case .large: LargeFilesView(store: large)
+        case .uninstaller: UninstallerView(store: uninstaller)
+        }
+    }
+
+    private func badge(for s: AppSection) -> Text? {
+        if s == .junk, cleaner.phase == .ready, cleaner.totalSize > 0 { return Text(Fmt.bytes(cleaner.totalSize)) }
+        return nil
+    }
+}
+
+struct SidebarDisk: View {
+    var body: some View {
+        if let v = VolumeInfo.current() {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "internaldrive").foregroundStyle(.secondary)
+                    Text(v.name).font(.caption.weight(.semibold))
+                }
+                Meter(value: v.fraction, height: 6)
+                Text("\(Fmt.bytes(v.available)) libres").font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+struct SettingsView: View {
+    @AppStorage(Prefs.permanentKey) private var permanent = false
+    @AppStorage(Prefs.totalFreedKey) private var totalFreed = 0
+
+    var body: some View {
+        Form {
+            Section("Limpieza") {
+                Toggle("Borrar cachés y registros definitivamente", isOn: $permanent)
+                Text("Por defecto todo va a la Papelera para que puedas recuperarlo. Actívalo para liberar el espacio al momento. Los instaladores, los archivos grandes y las apps siempre van a la Papelera.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Permisos") {
+                Text("Para ver el tamaño de la Papelera y los datos de algunas apps, Limpiador puede necesitar «Acceso total al disco». No es obligatorio.")
+                    .font(.callout)
+                Button("Abrir Privacidad y seguridad…") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+            Section("Estadísticas") {
+                LabeledContent("Espacio liberado con Limpiador", value: Fmt.bytes(Int64(totalFreed)))
+                Button("Poner a cero") { totalFreed = 0 }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 480)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
