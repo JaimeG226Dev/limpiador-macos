@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case summary, junk, large, uninstaller
+    case summary, junk, large, duplicates, uninstaller
     var id: String { rawValue }
 
     var title: String {
@@ -9,6 +9,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .summary: "Resumen"
         case .junk: "Limpieza"
         case .large: "Archivos grandes"
+        case .duplicates: "Duplicados"
         case .uninstaller: "Desinstalador"
         }
     }
@@ -18,6 +19,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .summary: "gauge.with.dots.needle.67percent"
         case .junk: "sparkles"
         case .large: "doc.viewfinder"
+        case .duplicates: "doc.on.doc"
         case .uninstaller: "xmark.app"
         }
     }
@@ -27,6 +29,7 @@ struct ContentView: View {
     @State private var section: AppSection? = .summary
     @State private var cleaner = CleanerStore.shared
     @State private var large = LargeFilesStore.shared
+    @State private var duplicates = DuplicatesStore.shared
     @State private var uninstaller = UninstallerStore.shared
 
     var body: some View {
@@ -51,6 +54,9 @@ struct ContentView: View {
         .sheet(item: $large.report) { r in
             ReportSheet(report: r, onEmptyTrash: { cleaner.emptyTrash() }) { large.report = nil }
         }
+        .sheet(item: $duplicates.report) { r in
+            ReportSheet(report: r, onEmptyTrash: { cleaner.emptyTrash() }) { duplicates.report = nil }
+        }
         .sheet(item: $uninstaller.report) { r in
             ReportSheet(report: r, onEmptyTrash: { cleaner.emptyTrash() }) { uninstaller.report = nil }
         }
@@ -62,6 +68,7 @@ struct ContentView: View {
         case .summary: SummaryView(store: cleaner, section: $section)
         case .junk: JunkView(store: cleaner)
         case .large: LargeFilesView(store: large)
+        case .duplicates: DuplicatesView(store: duplicates)
         case .uninstaller: UninstallerView(store: uninstaller)
         }
     }
@@ -95,7 +102,7 @@ struct SettingsView: View {
         Form {
             Section("Limpieza") {
                 Toggle("Borrar cachés y registros definitivamente", isOn: $permanent)
-                Text("Por defecto todo va a la Papelera para que puedas recuperarlo. Actívalo para liberar el espacio al momento. Los instaladores, los archivos grandes y las apps siempre van a la Papelera.")
+                Text("Por defecto todo va a la Papelera para que puedas recuperarlo. Actívalo para liberar el espacio al momento. Los instaladores, los archivos grandes, los duplicados y las apps siempre van a la Papelera.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Permisos") {

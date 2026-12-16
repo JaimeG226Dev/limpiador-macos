@@ -6,7 +6,7 @@
 
 <p align="center">
   Libera espacio en tu Mac sin estropear nada.<br>
-  Limpia cachés, registros y datos de desarrollo, encuentra archivos grandes y desinstala apps con todos sus restos.
+  Limpia cachés, registros y datos de desarrollo, encuentra archivos grandes y duplicados, y desinstala apps con todos sus restos.
 </p>
 
 <p align="center">
@@ -27,10 +27,14 @@
   - **Instaladores** (`.dmg`, `.pkg`) olvidados en Descargas.
   - **Papelera**: tamaño y botón para vaciarla.
 - **Archivos grandes**: busca en tu carpeta personal y filtra por tamaño, tipo y tiempo sin usar. Nada se marca por defecto.
+- **Duplicados**: encuentra archivos idénticos aunque tengan otro nombre y muestra la ruta de cada copia. Solo cuenta como duplicado lo que tiene exactamente el mismo contenido (mismo tamaño y misma huella SHA-256 de todo el archivo). Filtra por tamaño y tipo, y con *Marcar copias* marca todas menos la más antigua.
 - **Desinstalador**: elimina una app junto con sus preferencias, cachés, contenedores, registros y otros restos.
 
 <p align="center">
   <img src="docs/grandes.png" width="640" alt="Archivos grandes">
+</p>
+<p align="center">
+  <img src="docs/duplicados.png" width="640" alt="Duplicados">
 </p>
 
 ## Seguridad: cómo evita estropear nada
@@ -44,6 +48,7 @@ Limpiador está diseñado para ser conservador:
 - **Vacía las carpetas, no las borra.** En cachés y registros elimina el contenido pero conserva la carpeta, como esperan las apps.
 - **No sigue enlaces simbólicos**: si encuentra uno, elimina el enlace y nunca su destino.
 - **Archivos grandes**: no entra en la Biblioteca, ni en carpetas ocultas, ni dentro de paquetes como la fototeca de Fotos o las apps.
+- **Duplicados**: siempre se conserva al menos una copia de cada archivo; no se puede marcar la última. Justo antes de eliminar, comprueba que la copia no ha cambiado desde el análisis y que queda otra intacta. No cuenta los enlaces duros como copias (borrarlos no libera espacio) ni lee archivos de iCloud sin descargar, para no descargarlos.
 - **Desinstalador**: los restos encontrados solo por el nombre de la app se muestran sin marcar para que los revises. Las carpetas compartidas por varias apps de un mismo fabricante nunca se proponen.
 - **Nada se borra sin confirmación.**
 
@@ -67,7 +72,7 @@ La app es gratuita y no está firmada con un certificado de pago de Apple. Para 
 
 ### Permisos
 
-- Al buscar archivos grandes, macOS te pedirá permiso para ver **Escritorio, Documentos y Descargas**.
+- Al buscar archivos grandes o duplicados, macOS te pedirá permiso para ver **Escritorio, Documentos y Descargas**.
 - Para **vaciar la Papelera** y para eliminar apps instaladas por el sistema, Limpiador usa el **Finder**. macOS pedirá permiso la primera vez y el Finder te pedirá la contraseña si hace falta.
 - Para ver el **tamaño de la Papelera**, da a Limpiador **Acceso total al disco** en *Ajustes del Sistema → Privacidad y seguridad*. Es opcional.
 
@@ -79,6 +84,7 @@ Abre `Limpiador.xcodeproj` con **Xcode 16 o posterior** y pulsa **▶︎ Run**.
 Limpiador/Core/Safety.swift        Filtro de seguridad, eliminación y utilidades
 Limpiador/Core/Junk.swift          Análisis de cachés, registros, desarrollo e instaladores
 Limpiador/Core/LargeFiles.swift    Búsqueda de archivos grandes
+Limpiador/Core/Duplicates.swift    Búsqueda de duplicados exactos
 Limpiador/Core/Uninstaller.swift   Lista de apps y búsqueda de restos
 Limpiador/Views/                   Interfaz SwiftUI
 ```

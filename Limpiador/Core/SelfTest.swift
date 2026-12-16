@@ -45,6 +45,28 @@ enum SelfTest {
         expect(FileManager.default.fileExists(atPath: outside.path), "el destino del enlace (Documentos) sigue intacto")
         try? FileManager.default.removeItem(at: test)
 
+        print("== Duplicados exactos ==")
+        let dup = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("limpiador-duplicados-\(UUID().uuidString)")
+        let fm = FileManager.default
+        try? fm.createDirectory(at: dup.appendingPathComponent("b/c"), withIntermediateDirectories: true)
+        let content = Data((0..<300_000).map { UInt8($0 % 251) })
+        var almost = content; almost[almost.count - 1] ^= 1   // mismo tamaño y mismo principio, distinto final
+        try? content.write(to: dup.appendingPathComponent("original.bin"))
+        try? content.write(to: dup.appendingPathComponent("b/otro nombre.bin"))
+        try? content.write(to: dup.appendingPathComponent("b/c/copia.bin"))
+        try? almost.write(to: dup.appendingPathComponent("casi igual.bin"))
+        try? fm.linkItem(at: dup.appendingPathComponent("original.bin"), to: dup.appendingPathComponent("enlace duro.bin"))
+        try? Data(count: 5_000).write(to: dup.appendingPathComponent("pequeño1.bin"))
+        try? Data(count: 5_000).write(to: dup.appendingPathComponent("pequeño2.bin"))
+        let groups = await DuplicateScanner.scan(minimum: 1_000, roots: [dup]) { _ in }
+        let big = groups.first { $0.length == 300_000 }
+        expect(groups.count == 2, "\(groups.count) grupos de duplicados (esperados 2)")
+        expect(big?.files.count == 3, "3 copias exactas: \(big?.files.map(\.name) ?? [])")
+        expect(big?.files.contains { $0.name == "casi igual.bin" } == false, "un archivo casi igual no es duplicado")
+        expect(groups.allSatisfy { g in g.files.filter { $0.name.hasPrefix("original") || $0.name.hasPrefix("enlace") }.count <= 1 }, "un enlace duro no cuenta como copia")
+        expect(await DuplicateScanner.scan(minimum: 10_000, roots: [dup]) { _ in }.count == 1, "el tamaño mínimo se respeta")
+        try? fm.removeItem(at: dup)
+
         print("== Análisis real (no borra nada) ==")
         let items = await JunkScanner.scan(running: RunningSnapshot.capture()) { _ in }
         for kind in JunkKind.allCases {

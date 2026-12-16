@@ -14,6 +14,7 @@ enum Snapshots {
             save(frame(.summary) { SummaryView(store: cleaner, section: .constant(.summary)) }, scheme, dir, "resumen\(suffix)")
             save(frame(.junk) { JunkView(store: cleaner) }, scheme, dir, "limpieza\(suffix)")
             save(frame(.large) { LargeFilesView(store: LargeFilesStore.shared) }, scheme, dir, "grandes\(suffix)")
+            save(frame(.duplicates) { DuplicatesView(store: DuplicatesStore.shared) }, scheme, dir, "duplicados\(suffix)")
             save(frame(.uninstaller) { UninstallerView(store: UninstallerStore.shared) }, scheme, dir, "desinstalador\(suffix)")
         }
     }
@@ -109,6 +110,23 @@ enum Snapshots {
         ]
         large.selection = [large.files[1].id]
         large.scanned = true
+
+        let d = DuplicatesStore.shared
+        func copy(_ path: String, _ days: Double) -> DuplicateFile {
+            DuplicateFile(url: h.appendingPathComponent(path), modified: ago(days), created: ago(days))
+        }
+        d.groups = [
+            DuplicateGroup(id: "demo1", length: 2_750 * mb, size: 2_750 * mb, kind: .video, files: [
+                copy("Movies/Boda Ana y Luis.mp4", 610), copy("Desktop/Boda Ana y Luis.mp4", 320),
+                copy("Downloads/Boda Ana y Luis (1).mp4", 95)]),
+            DuplicateGroup(id: "demo2", length: 1_180 * mb, size: 1_180 * mb, kind: .archive, files: [
+                copy("Documents/Copias/Proyecto 2024.zip", 400), copy("Downloads/Proyecto 2024.zip", 380)]),
+            DuplicateGroup(id: "demo3", length: 34 * mb, size: 34 * mb, kind: .document, files: [
+                copy("Documents/Facturas/Manual del coche.pdf", 900), copy("Downloads/manual-usuario.pdf", 850),
+                copy("Desktop/Manual del coche copia.pdf", 30)]),
+        ]
+        d.selection = [d.groups[0].files[2].id, d.groups[1].files[1].id]
+        d.scanned = true
 
         let u = UninstallerStore.shared
         let app = InstalledApp(url: Paths.applications.appendingPathComponent("Editor de Vídeo.app"), name: "Editor de Vídeo",
