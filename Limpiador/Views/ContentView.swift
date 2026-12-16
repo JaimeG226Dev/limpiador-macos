@@ -97,13 +97,19 @@ struct SidebarDisk: View {
 struct SettingsView: View {
     @AppStorage(Prefs.permanentKey) private var permanent = false
     @AppStorage(Prefs.totalFreedKey) private var totalFreed = 0
+    @AppStorage(Prefs.downloadsMonthsKey) private var downloadsMonths = 3
 
     var body: some View {
         Form {
             Section("Limpieza") {
                 Toggle("Borrar cachés y registros definitivamente", isOn: $permanent)
-                Text("Por defecto todo va a la Papelera para que puedas recuperarlo. Actívalo para liberar el espacio al momento. Los instaladores, los archivos grandes, los duplicados y las apps siempre van a la Papelera.")
+                Text("Por defecto todo va a la Papelera para que puedas recuperarlo. Actívalo para liberar el espacio al momento. Los instaladores, las descargas, los restos de apps, los archivos grandes, los duplicados y las apps siempre van a la Papelera.")
                     .font(.caption).foregroundStyle(.secondary)
+                Picker("Descargas sin usar desde hace", selection: $downloadsMonths) {
+                    ForEach(Prefs.downloadsMonthOptions, id: \.self) { m in
+                        Text(m == 1 ? "1 mes" : m == 12 ? "1 año" : "\(m) meses").tag(m)
+                    }
+                }
             }
             Section("Permisos") {
                 Text("Para ver el tamaño de la Papelera y los datos de algunas apps, Limpiador puede necesitar «Acceso total al disco». No es obligatorio.")

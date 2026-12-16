@@ -41,6 +41,7 @@ enum Zone: Sendable {
     case leftover    // restos de una app que se desinstala
     case application // el propio paquete .app
     case userFile    // archivos grandes elegidos a mano
+    case download    // elementos sueltos en Descargas que llevan tiempo sin usarse
 }
 
 /// Última barrera antes de borrar nada. Si una ruta no supera estas reglas, no se toca.
@@ -107,6 +108,10 @@ enum SafetyGuard {
             guard u.deletingLastPathComponent().path == Paths.downloads.path,
                   installerExtensions.contains(u.pathExtension.lowercased()) else {
                 return "No es un instalador de Descargas"
+            }
+        case .download:
+            guard u.deletingLastPathComponent().path == Paths.downloads.path, !name.hasPrefix(".") else {
+                return "No está en Descargas"
             }
         case .leftover:
             guard leftoverRoots.contains(where: { isInside(u, $0) }) else {
@@ -371,6 +376,14 @@ enum Fmt {
 enum Prefs {
     static let permanentKey = "permanentDelete"
     static let totalFreedKey = "totalFreed"
+    static let downloadsMonthsKey = "downloadsUnusedMonths"
+    static let downloadsMonthOptions = [1, 3, 6, 12]
+
+    /// Meses sin usar a partir de los cuales una descarga se propone (3 por defecto)
+    static var downloadsMonths: Int {
+        let v = UserDefaults.standard.integer(forKey: downloadsMonthsKey)
+        return downloadsMonthOptions.contains(v) ? v : 3
+    }
 
     static var permanentDelete: Bool { UserDefaults.standard.bool(forKey: permanentKey) }
 

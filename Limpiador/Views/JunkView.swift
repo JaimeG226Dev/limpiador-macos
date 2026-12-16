@@ -116,8 +116,10 @@ struct JunkView: View {
             CheckBox(state: store.selection.contains(item.id) ? .on : .off, disabled: item.inUse) { store.toggle(item) }
             if let app = item.appURL {
                 FileIcon(url: app, size: 26)
+            } else if item.kind == .oldDownloads {
+                FileIcon(url: item.url, size: 26)
             } else {
-                Image(systemName: item.kind == .installers ? "shippingbox" : "folder")
+                Image(systemName: item.kind == .installers ? "shippingbox" : item.kind == .leftovers ? "puzzlepiece.extension" : "folder")
                     .font(.system(size: 16))
                     .foregroundStyle(item.kind.color)
                     .frame(width: 26, height: 26)
@@ -127,6 +129,9 @@ struct JunkView: View {
                 if let note = item.note {
                     Label(note, systemImage: item.inUse ? "lock.fill" : "info.circle")
                         .font(.caption).foregroundStyle(item.inUse ? .orange : .secondary)
+                    if item.kind == .leftovers || item.kind == .oldDownloads {
+                        Text(item.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    }
                 } else {
                     Text(item.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 }
@@ -139,8 +144,15 @@ struct JunkView: View {
         .padding(.vertical, 6)
         .contentShape(Rectangle())
         .onTapGesture { store.toggle(item) }
+        .help(item.parts.map(Paths.display).joined(separator: "\n"))
         .contextMenu {
-            Button("Mostrar en el Finder") { revealInFinder(item.url) }
+            if item.parts.count > 1 {
+                ForEach(item.parts, id: \.path) { url in
+                    Button("Mostrar \(Paths.display(url))") { revealInFinder(url) }
+                }
+            } else {
+                Button("Mostrar en el Finder") { revealInFinder(item.url) }
+            }
         }
     }
 

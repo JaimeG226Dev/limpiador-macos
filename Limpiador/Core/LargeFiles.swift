@@ -110,7 +110,7 @@ final class LargeFilesStore {
     var scanned = false
     var working = false
     var scannedCount = 0
-    var minSize: Int64 = 100_000_000
+    var minSize: Int64 = 500_000_000
     var kindFilter: FileKind?
     var ageFilter: AgeFilter = .any
     var report: CleanReport?
